@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Iris AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#212121;color:white;font-family:'Inter',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* HEADER */
+header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.07);background:#212121;flex-shrink:0;gap:10px;}
+.logo{font-size:15px;font-weight:700;background:linear-gradient(135deg,#fff 40%,#a5b4fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.icon-btn{width:36px;height:36px;border:none;border-radius:10px;background:transparent;color:#6b7280;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;}
+.icon-btn:hover{background:rgba(255,255,255,.07);color:#d1d5db;}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.header-left-group{display:flex;align-items:center;gap:8px;flex:1;}
+.header-right-group{display:flex;align-items:center;gap:6px;}
+.model-wrap{position:relative;}
+.model-btn{height:34px;min-width:148px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#2a2a2a;color:white;padding:0 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;gap:8px;transition:border-color .2s;}
+.model-btn:hover{border-color:rgba(255,255,255,.2);}
+.model-left{display:flex;align-items:center;gap:7px;}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pink{background:#f472b6;box-shadow:0 0 5px #f472b688;}
+.green{background:#34d399;box-shadow:0 0 5px #34d39988;}
+.blue{background:#60a5fa;box-shadow:0 0 5px #60a5fa88;}
+.purple{background:#a78bfa;box-shadow:0 0 5px #a78bfa88;}
+.chevron{font-size:9px;opacity:.4;transition:transform .2s;}
+.model-btn.open .chevron{transform:rotate(180deg);}
+.model-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:240px;background:#252525;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:6px;display:none;flex-direction:column;gap:3px;z-index:999;box-shadow:0 24px 60px rgba(0,0,0,.7);}
+.model-item{padding:9px 11px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:background .15s;}
+.model-item:hover{background:rgba(255,255,255,.05);}
+.model-item.active{background:rgba(99,102,241,.12);}
+.model-info{display:flex;align-items:center;gap:9px;}
+.model-name{font-size:12px;font-weight:600;}
+.model-desc{font-size:10px;color:#6b7280;margin-top:1px;}
+.check{opacity:0;color:#6366f1;font-size:12px;}
+.model-item.active .check{opacity:1;}
+
+/* LAYOUT */
+#main{flex:1;display:flex;overflow:hidden;position:relative;}
+
+/* DRAWER OVERLAY */
+#drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none;opacity:0;transition:opacity .25s;}
+#drawer-overlay.show{display:block;opacity:1;}
+
+/* SIDEBAR DRAWER */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;background:#1a1a1a;z-index:50;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);}
+#sidebar.open{transform:translateX(0);}
+.sidebar-top{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar-logo{font-size:16px;font-weight:700;background:linear-gradient(135deg,#fff 40%,#a5b4fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;}
+.new-chat-btn{width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.04);color:#d1d5db;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;}
+.new-chat-btn:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3);color:#a5b4fc;}
+.sidebar-section-label{padding:14px 16px 6px;font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.1em;text-transform:uppercase;}
+.chat-list{flex:0 1 auto;overflow-y:auto;padding:4px 8px;}
+.chat-list::-webkit-scrollbar{width:3px;}
+.chat-list::-webkit-scrollbar-thumb{background:#2f2f2f;border-radius:3px;}
+.chat-item{padding:10px 10px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;transition:background .15s;}
+.chat-item:hover{background:rgba(255,255,255,.05);}
+.chat-item.active{background:rgba(99,102,241,.12);}
+.chat-title{font-size:13px;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.chat-item.active .chat-title{color:#a5b4fc;}
+.chat-time{font-size:10px;color:#4b5563;white-space:nowrap;}
+.del-btn{opacity:0;background:none;border:none;color:#6b7280;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:5px;transition:all .15s;flex-shrink:0;}
+.chat-item:hover .del-btn{opacity:1;}
+.ctx-menu{position:fixed;z-index:9999;background:#1e1e2e;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:6px;min-width:160px;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:ctxIn .12s ease;}
+@keyframes ctxIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.ctx-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;cursor:pointer;font-size:13px;color:#e5e7eb;transition:background .12s;}
+.ctx-item:hover{background:rgba(255,255,255,.07);}
+.ctx-item.danger{color:#f87171;}
+.ctx-item.danger:hover{background:rgba(248,113,113,.1);}
+.ctx-overlay{position:fixed;inset:0;z-index:9998;}
+.chat-item.pinned .chat-title::before{content:'⏐ ';font-size:10px;color:#a5b4fc;font-weight:900;}
+.del-btn:hover{color:#ef4444;}
+
+/* LEARN NAV in sidebar */
+.sidebar-divider{height:1px;background:rgba(255,255,255,.06);margin:8px 16px;}
+.learn-nav{padding:8px;}
+.learn-nav-title{padding:8px 10px 6px;font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.1em;text-transform:uppercase;}
+.learn-nav-btn{width:100%;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:#9ca3af;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;margin-bottom:2px;}
+.learn-nav-btn:hover{background:rgba(255,255,255,.05);color:#e5e7eb;}
+.learn-nav-btn.active{background:rgba(99,102,241,.12);color:#a5b4fc;}
+.sidebar-bottom{padding:12px 16px;border-top:1px solid rgba(255,255,255,.06);}
+
+/* CONTENT */
+#content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* HOME */
+.home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow-y:auto;}
+.home-icon{width:64px;height:64px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 0 50px rgba(99,102,241,.35);}
+.home h1{font-size:28px;font-weight:700;letter-spacing:-.5px;}
+.home span{color:#a5b4fc;}
+.home p{margin-top:8px;color:#6b7280;font-size:13px;line-height:1.7;}
+.cards{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.card{background:#272727;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;font-size:12px;color:#9ca3af;cursor:pointer;transition:all .2s;text-align:left;max-width:155px;}
+.card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);color:#e5e7eb;background:#2f2f2f;}
+.card-icon{font-size:18px;margin-bottom:7px;display:block;}
+
+/* CHAT */
+#chat{flex:1;overflow-y:auto;padding:20px;display:none;flex-direction:column;gap:16px;}
+#chat::-webkit-scrollbar{width:4px;}
+#chat::-webkit-scrollbar-thumb{background:#333;border-radius:4px;}
+.msg{display:flex;width:100%;}
+.user{justify-content:flex-end;}
+.bot{justify-content:flex-start;}
+.bubble{max-width:700px;line-height:1.8;font-size:14px;}
+.user .bubble{background:#2e2e2e;padding:12px 16px;border-radius:18px 18px 4px 18px;white-space:pre-wrap;}
+.bot .bubble{width:100%;}
+
+/* INPUT */
+#bottom{padding:10px 14px calc(18px + env(safe-area-inset-bottom));flex-shrink:0;}
+#box{width:100%;max-width:740px;margin:auto;background:#2a2a2a;border:1px solid rgba(255,255,255,.08);border-radius:30px;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 8px;transition:border-color .2s;}
+#box:focus-within{border-color:rgba(255,255,255,.16);}
+#plus-btn{width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.08);color:#9ca3af;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+#plus-btn:hover{background:rgba(255,255,255,.14);}
+#mic-btn{width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.08);color:#9ca3af;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+#mic-btn:hover{background:rgba(255,255,255,.14);}
+#mic-btn.recording{background:rgba(239,68,68,.2);color:#f87171;}
+#attach-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;}
+#attach-overlay.open{opacity:1;pointer-events:all;}
+#attach-sheet{position:fixed;bottom:0;left:0;right:0;z-index:201;background:#1a1a1a;border-radius:24px 24px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+#attach-sheet.open{transform:translateY(0);}
+.attach-handle{width:36px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 20px;}
+.attach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.attach-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;background:#2a2a2a;border:1px solid rgba(255,255,255,.06);border-radius:16px;cursor:pointer;transition:all .15s;}
+.attach-item:hover,.attach-item:active{background:#333;border-color:rgba(255,255,255,.12);}
+.attach-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;}
+.attach-label{font-size:12px;color:#9ca3af;font-weight:500;}
+textarea{flex:1;background:none;border:none;outline:none;resize:none;color:white;font-size:15px;min-height:44px;max-height:120px;font-family:inherit;padding:8px 0;line-height:1.6;}
+textarea::placeholder{color:#4b5563;}
+.send-btn,.stop-btn{width:40px;height:40px;border:none;border-radius:12px;color:white;cursor:pointer;font-size:15px;flex-shrink:0;transition:all .15s;}
+.send-btn{background:#4f46e5;width:42px;height:42px;border-radius:50%;}
+.stop-btn{background:#ef4444;}
+.send-btn:hover{background:#4338ca;transform:scale(1.05);}
+.stop-btn:hover{opacity:.85;}
+
+/* CODEBOX */
+.codebox{margin:10px 0;background:#181818;border:1px solid rgba(255,255,255,.07);border-radius:13px;overflow:hidden;}
+.code-header{height:40px;background:#1d1d1d;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;padding:0 14px;}
+.code-header span{color:#9ca3af;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+.code-header-btns{display:flex;gap:5px;}
+.copy-btn,.run-btn{border:none;cursor:pointer;font-size:10px;font-weight:600;padding:4px 9px;border-radius:7px;transition:all .15s;font-family:inherit;}
+.copy-btn{background:rgba(255,255,255,.06);color:#9ca3af;}
+.copy-btn:hover{background:rgba(255,255,255,.1);color:#e5e7eb;}
+.run-btn{background:rgba(34,197,94,.1);color:#4ade80;}
+.run-btn:hover{background:rgba(34,197,94,.2);}
+.code-content{padding:14px;overflow-x:auto;}
+.code-content pre{margin:0;white-space:pre-wrap;word-break:break-word;}
+.code-content code{color:#c9d1d9;font-size:12px;line-height:1.8;font-family:Consolas,Monaco,monospace;}
+.run-iframe{width:100%;border:none;min-height:250px;background:#fff;border-top:1px solid rgba(255,255,255,.06);}
+.sources-wrap{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);}
+.sources-label{font-size:10px;color:#6b7280;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.sources-list{display:flex;flex-wrap:wrap;gap:5px;}
+.source-chip{display:flex;align-items:center;gap:4px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.18);border-radius:7px;padding:3px 9px;font-size:11px;color:#60a5fa;text-decoration:none;max-width:200px;transition:all .15s;}
+.source-chip:hover{background:rgba(59,130,246,.16);}
+.source-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.searching-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.18);border-radius:8px;padding:5px 12px;font-size:11px;color:#a5b4fc;margin-bottom:8px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin .8s linear infinite;}
+
+/* TYPING */
+.typing{display:flex;align-items:center;gap:12px;padding:6px 0;}
+.typing-orbit{position:relative;width:40px;height:40px;flex-shrink:0;}
+.typing-planet{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c4b5fd,#6366f1);box-shadow:0 0 8px rgba(99,102,241,.9);}
+.typing-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotateX(65deg);width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(139,139,255,.2);}
+.typing-star{position:absolute;border-radius:50%;top:50%;left:50%;}
+.typing-star:nth-child(1){width:4px;height:4px;background:#a78bfa;box-shadow:0 0 4px #a78bfa;animation:so1 1.6s linear infinite;}
+.typing-star:nth-child(2){width:3px;height:3px;background:#38bdf8;box-shadow:0 0 4px #38bdf8;animation:so1 1.6s linear infinite reverse;animation-delay:-.8s;}
+.typing-star:nth-child(3){width:3px;height:3px;background:#f472b6;box-shadow:0 0 3px #f472b6;animation:so2 2.2s linear infinite;animation-delay:-.3s;}
+@keyframes so1{from{transform:translate(-50%,-50%) rotate(0deg) translateX(14px);}to{transform:translate(-50%,-50%) rotate(360deg) translateX(14px);}}
+@keyframes so2{from{transform:translate(-50%,-50%) rotate(0deg) translateX(18px);}to{transform:translate(-50%,-50%) rotate(360deg) translateX(18px);}}
+.typing-label{font-size:12px;color:#6b7280;animation:lp 1.8s ease-in-out infinite;}
+@keyframes lp{0%,100%{opacity:.25;}50%{opacity:.9;}}
+
+/* ===== LEARN PAGE ===== */
+#learn-page{flex:1;overflow-y:auto;display:none;flex-direction:column;}
+.learn-hero{padding:28px 20px 0;text-align:center;}
+.learn-hero-icon{font-size:48px;margin-bottom:12px;}
+.learn-hero h2{font-size:22px;font-weight:700;}
+.learn-hero p{font-size:13px;color:#6b7280;margin-top:6px;}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:20px;}
+.subject-card{background:#242424;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:22px 14px;cursor:pointer;transition:all .25s;text-align:center;position:relative;overflow:hidden;}
+.subject-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;}
+.subject-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14);}
+.subject-card:hover::before{opacity:1;}
+.subject-card.thai::before{background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.06),transparent 70%);}
+.subject-card.thai:hover{border-color:rgba(251,191,36,.3);}
+.subject-card.eng::before{background:radial-gradient(circle at 50% 0%,rgba(59,130,246,.06),transparent 70%);}
+.subject-card.eng:hover{border-color:rgba(59,130,246,.3);}
+.subject-card.sci::before{background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.06),transparent 70%);}
+.subject-card.sci:hover{border-color:rgba(34,197,94,.3);}
+.subject-card.math::before{background:radial-gradient(circle at 50% 0%,rgba(139,92,246,.08),transparent 70%);}
+.subject-card.math:hover{border-color:rgba(139,92,246,.4);}
+.subject-card.com::before{background:radial-gradient(circle at 50% 0%,rgba(244,63,94,.06),transparent 70%);}
+.subject-card.com:hover{border-color:rgba(244,63,94,.3);}
+.subject-icon{font-size:34px;margin-bottom:10px;display:block;}
+.subject-name{font-size:13px;font-weight:700;color:#e5e7eb;}
+.subject-tag{font-size:10px;color:#6b7280;margin-top:4px;}
+.subject-badge{display:inline-block;background:rgba(139,92,246,.2);color:#c4b5fd;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:6px;}
+
+/* MATH ROOM */
+#math-room{flex:1;overflow-y:auto;display:none;flex-direction:column;padding:0;}
+.room-header{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06);}
+.back-btn{width:34px;height:34px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:transparent;color:#9ca3af;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.back-btn:hover{background:rgba(255,255,255,.07);color:#e5e7eb;}
+.room-title{font-size:16px;font-weight:700;}
+.key-bar{margin:16px;padding:12px 14px;background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.15);border-radius:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.key-bar label{font-size:11px;color:#818cf8;font-weight:700;white-space:nowrap;}
+.key-bar input{flex:1;min-width:160px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 11px;color:white;font-size:12px;font-family:inherit;outline:none;}
+.key-bar input:focus{border-color:rgba(99,102,241,.4);}
+.save-key-btn{padding:7px 14px;background:#4f46e5;border:none;border-radius:8px;color:white;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:opacity .2s;}
+.save-key-btn:hover{opacity:.85;}
+.key-status{font-size:11px;color:#6b7280;}
+.math-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 16px;}
+.math-card{border-radius:18px;padding:24px 18px;cursor:pointer;transition:all .25s;text-align:center;border:1px solid transparent;}
+.math-card.teach{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.08));border-color:rgba(99,102,241,.2);}
+.math-card.teach:hover{border-color:rgba(99,102,241,.5);transform:translateY(-3px);background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(139,92,246,.12));}
+.math-card.solve{background:linear-gradient(135deg,rgba(34,197,94,.1),rgba(16,185,129,.06));border-color:rgba(34,197,94,.2);}
+.math-card.solve:hover{border-color:rgba(34,197,94,.5);transform:translateY(-3px);background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(16,185,129,.1));}
+.math-card-icon{font-size:32px;margin-bottom:10px;}
+.math-card-name{font-size:13px;font-weight:700;margin-bottom:6px;}
+.math-card.teach .math-card-name{color:#a5b4fc;}
+.math-card.solve .math-card-name{color:#4ade80;}
+.math-card-desc{font-size:11px;color:#6b7280;line-height:1.6;}
+.math-tip{margin:0 16px 20px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;font-size:12px;color:#6b7280;line-height:1.7;}
+
+/* SUBJECT CHAT */
+#subject-chat-page{flex:1;overflow:hidden;display:none;flex-direction:column;}
+.subject-input-wrap{padding:10px 14px 18px;flex-shrink:0;}
+.subject-input-box{width:100%;max-width:740px;margin:auto;background:#2a2a2a;border:1px solid rgba(255,255,255,.08);border-radius:20px;display:flex;align-items:flex-end;gap:6px;padding:6px 6px 6px 14px;}
+.subject-input-box:focus-within{border-color:rgba(255,255,255,.16);}
+
+/* CAMERA */
+#camera-view{display:none;position:fixed;inset:0;background:#000;z-index:60;flex-direction:column;}
+.cam-header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);}
+.cam-title-wrap{display:flex;align-items:center;gap:10px;}
+.cam-title{font-size:14px;font-weight:600;}
+.cam-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;}
+.cam-badge.teach{background:rgba(99,102,241,.3);color:#a5b4fc;}
+.cam-badge.solve{background:rgba(34,197,94,.25);color:#4ade80;}
+#video{flex:1;object-fit:cover;display:block;width:100%;}
+.cam-bottom{padding:20px 16px 32px;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:14px;}
+.cam-hint{font-size:12px;color:#9ca3af;text-align:center;}
+.snap-btn{width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(255,255,255,.1);cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(4px);}
+.snap-btn:hover{background:rgba(255,255,255,.2);transform:scale(1.06);}
+.cancel-btn{padding:9px 22px;border-radius:10px;border:none;background:rgba(255,255,255,.08);color:#9ca3af;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;}
+.cancel-btn:hover{background:rgba(255,255,255,.14);color:#e5e7eb;}
+
+/* RESULT */
+#result-view{display:none;position:fixed;inset:0;background:#212121;z-index:70;flex-direction:column;}
+.result-header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;}
+.result-title{font-size:15px;font-weight:700;}
+#result-body{flex:1;overflow-y:auto;padding:20px;}
+#result-img{width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:18px;border:1px solid rgba(255,255,255,.08);background:#1a1a1a;}
+#result-text{font-size:14px;line-height:1.9;}
+.result-loading{display:flex;align-items:center;gap:10px;color:#6b7280;font-size:13px;padding:10px 0;}
+
+@media(max-width:500px){
+  .math-tools{grid-template-columns:1fr;}
+  .subject-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left-group">
+    <button class="icon-btn" onclick="toggleSidebar()" title="เมนู">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="logo">✦ Iris AI</div>
+  </div>
+  <div class="header-right-group">
+    <div class="model-wrap">
+      <button class="model-btn" id="modelBtn" onclick="toggleDropdown()">
+        <div class="model-left"><div class="dot pink" id="topDot"></div><span id="selectedModel">Llama 3.3</span></div>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="model-dropdown" id="dropdown">
+        <div class="model-item active" data-model="llama-3.3-70b-versatile" data-name="Llama 3.3" data-dot="pink" onclick="selectModel(this)">
+          <div class="model-info"><div class="dot pink"></div><div><div class="model-name">Llama 3.3</div><div class="model-desc">Meta · เก่งทั่วไป</div></div></div><div class="check">✓</div>
+        </div>
+        <div class="model-item" data-model="llama-3.1-8b-instant" data-name="Llama 3.1 Instant" data-dot="green" onclick="selectModel(this)">
+          <div class="model-info"><div class="dot green"></div><div><div class="model-name">Llama 3.1 Instant</div><div class="model-desc">Ultra Fast · เร็วมาก</div></div></div><div class="check">✓</div>
+        </div>
+        <div class="model-item" data-model="qwen/qwen3-32b" data-name="Qwen3 32B" data-dot="purple" onclick="selectModel(this)">
+          <div class="model-info"><div class="dot purple"></div><div><div class="model-name">Qwen3 32B</div><div class="model-desc">Alibaba · โค้ดโหด</div></div></div><div class="check">✓</div>
+        </div>
+        <div class="model-item" data-model="openai/gpt-oss-120b" data-name="GPT OSS 120B" data-dot="blue" onclick="selectModel(this)">
+          <div class="model-info"><div class="dot blue"></div><div><div class="model-name">GPT OSS 120B</div><div class="model-desc">OpenAI · ทรงพลัง</div></div></div><div class="check">✓</div>
+        </div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="newChat()" title="แชทใหม่">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="main">
+  <!-- DRAWER OVERLAY -->
+  <div id="drawer-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo">✦ Iris AI</div>
+      <button class="new-chat-btn" onclick="newChat();closeSidebar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        แชทใหม่
+      </button>
+    </div>
+    <div class="learn-nav" style="padding-bottom:4px;">
+      <button class="learn-nav-btn" id="navLearnBtn" onclick="showLearn();closeSidebar()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        การเรียน
+      </button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">แชท</div>
+    <div class="chat-list" id="chatList"></div>
+    <div style="flex:1"></div>
+    <div class="sidebar-bottom">
+      <div style="font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">Groq API Keys</div>
+      <div style="display:flex;flex-direction:column;gap:5px;" id="groq-keys-ui">
+        <input id="gk1" type="password" placeholder="gsk_... (1)" style="background:rgba(0,0,0,.3);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:6px 10px;color:white;font-size:11px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;"/>
+        <input id="gk2" type="password" placeholder="gsk_... (2)" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;color:white;font-size:11px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;"/>
+        <input id="gk3" type="password" placeholder="gsk_... (3)" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;color:white;font-size:11px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;"/>
+        <input id="gk4" type="password" placeholder="gsk_... (4)" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;color:white;font-size:11px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;"/>
+        <input id="gk5" type="password" placeholder="gsk_... (5)" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;color:white;font-size:11px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;"/>
+      </div>
+      <button onclick="saveGroqKeys()" style="margin-top:8px;width:100%;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:7px;color:#4ade80;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;">บันทึก Groq Keys</button>
+      <div id="groq-save-status" style="font-size:10px;color:#4b5563;margin-top:5px;text-align:center;min-height:14px;"></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- CHAT PAGE -->
+    <div id="chat-page" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div class="home" id="home">
+        <div class="home-icon">✦</div>
+        <h1>สวัสดีค่ะ<br>ฉันคือ <span>Iris AI</span></h1>
+        <p>พร้อมช่วยเขียนโค้ดและตอบทุกอย่างค่ะ</p>
+        <div class="cards">
+          <div class="card" onclick="setPrompt('ช่วยเขียนเว็บ HTML สวยๆ หน่อยค่ะ')"><span class="card-icon">🌐</span>เขียนเว็บ HTML</div>
+          <div class="card" onclick="setPrompt('ช่วยเขียนเกม JavaScript หน่อยค่ะ')"><span class="card-icon">🎮</span>เขียนเกม JS</div>
+          <div class="card" onclick="setPrompt('ช่วยอธิบาย AI ให้เข้าใจง่ายหน่อยค่ะ')"><span class="card-icon">🤖</span>อธิบาย AI</div>
+        </div>
+      </div>
+      <div id="chat"></div>
+      <div id="bottom">
+        <div id="box">
+          <button id="plus-btn" onclick="plusMenu()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <textarea id="input" placeholder="Reply to Iris..." rows="1" oninput="autoResize(this)" style="padding:8px 4px;"></textarea>
+          <button id="mic-btn" onclick="toggleMic()" id="micBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+          <button class="stop-btn" id="stopBtn" onclick="stopGenerating()" style="display:none;">■</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARN PAGE -->
+    <div id="learn-page">
+      <div class="learn-hero">
+        <div class="learn-hero-icon">📚</div>
+        <h2>การเรียน</h2>
+        <p>เลือกวิชาที่อยากให้ไอริสช่วยสอนค่ะ</p>
+      </div>
+      <div class="subject-grid">
+        <div class="subject-card thai" onclick="openSubject('thai')">
+          <span class="subject-icon">📖</span>
+          <div class="subject-name">ภาษาไทย</div>
+          <div class="subject-tag">ไวยากรณ์ · วรรณคดี</div>
+        </div>
+        <div class="subject-card eng" onclick="openSubject('eng')">
+          <span class="subject-icon">🔤</span>
+          <div class="subject-name">อังกฤษ</div>
+          <div class="subject-tag">Grammar · Vocab</div>
+        </div>
+        <div class="subject-card sci" onclick="openSubject('sci')">
+          <span class="subject-icon">🔬</span>
+          <div class="subject-name">วิทยาศาสตร์</div>
+          <div class="subject-tag">ฟิสิกส์ · เคมี · ชีวะ</div>
+        </div>
+        <div class="subject-card math" onclick="openSubject('math')">
+          <span class="subject-icon">🧮</span>
+          <div class="subject-name">คณิตศาสตร์</div>
+          <div class="subject-tag">ถ่ายโจทย์ได้!</div>
+          <div class="subject-badge">⭐ พิเศษ</div>
+        </div>
+        <div class="subject-card com" onclick="openSubject('com')">
+          <span class="subject-icon">💻</span>
+          <div class="subject-name">คอมพิวเตอร์</div>
+          <div class="subject-tag">โค้ด · อัลกอริทึม</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATH ROOM -->
+    <div id="math-room">
+      <div class="room-header">
+        <button class="back-btn" onclick="backToLearn()">←</button>
+        <div class="room-title">🧮 คณิตศาสตร์</div>
+      </div>
+      <div class="key-bar">
+        <label>🔑 Gemini Key</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." oninput="document.getElementById('keyStatus').textContent=''"/>
+        <button class="save-key-btn" onclick="saveGeminiKey()">บันทึก</button>
+        <span class="key-status" id="keyStatus"></span>
+      </div>
+      <div class="math-tools">
+        <div class="math-card teach" onclick="openCamera('teach')">
+          <div class="math-card-icon">📷</div>
+          <div class="math-card-name">ถ่ายให้สอน</div>
+          <div class="math-card-desc">ไอริสอธิบายทีละขั้นตอนละเอียดมากค่ะ</div>
+        </div>
+        <div class="math-card solve" onclick="openCamera('solve')">
+          <div class="math-card-icon">✅</div>
+          <div class="math-card-name">ถ่ายให้เฉลย</div>
+          <div class="math-card-desc">ไอริสคำนวณและเฉลยถูกทุกข้อค่ะ</div>
+        </div>
+      </div>
+      <div class="math-tip">💡 <b style="color:#a5b4fc">วิธีใช้:</b> ใส่ Gemini API Key ก่อน (รับฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#a5b4fc;text-decoration:underline;">aistudio.google.com</a>) แล้วกดถ่ายรูปโจทย์ได้เลยค่ะ</div>
+    </div>
+
+    <!-- SUBJECT CHAT PAGE -->
+    <div id="subject-chat-page">
+      <div class="room-header">
+        <button class="back-btn" onclick="backToLearn()">←</button>
+        <div class="room-title" id="subject-title"></div>
+      </div>
+      <div id="subject-chat" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;"></div>
+      <div class="subject-input-wrap">
+        <div class="subject-input-box">
+          <textarea id="subject-input" placeholder="ถามไอริส..." rows="1" style="flex:1;background:none;border:none;outline:none;resize:none;color:white;font-size:15px;min-height:44px;max-height:120px;font-family:inherit;padding:8px 0;line-height:1.6;" oninput="autoResize(this)" onkeydown="subjectKeydown(event)"></textarea>
+          <button class="send-btn" onclick="sendSubjectMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CAMERA -->
+<div id="camera-view">
+  <div class="cam-header">
+    <div class="cam-title-wrap">
+      <div class="cam-title">📷 ถ่ายโจทย์</div>
+      <div class="cam-badge" id="camBadge">สอน</div>
+    </div>
+    <button class="cancel-btn" onclick="closeCamera()">ยกเลิก</button>
+  </div>
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <div class="cam-bottom">
+    <div class="cam-hint" id="camHint">จัดโจทย์ให้อยู่ในกรอบ แล้วกดถ่าย</div>
+    <button class="snap-btn" onclick="snapPhoto()">📸</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-view">
+  <div class="result-header">
+    <button class="back-btn" onclick="closeResult()">←</button>
+    <div class="result-title" id="resultTitle">ผลลัพธ์</div>
+    <div style="width:34px"></div>
+  </div>
+  <div id="result-body">
+    <img id="result-img" src="" alt="โจทย์"/>
+    <div id="result-text"></div>
+  </div>
+</div>
+
+<script>
+// Groq Keys (สูงสุด 5 อัน)
+let GROQ_KEYS=(function(){
+  var keys=[];
+  for(var i=1;i<=5;i++){var k=localStorage.getItem('iris2_groq_key_'+i)||'';if(k)keys.push(k);}
+  // backward compat
+  var old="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";
+  if(!keys.length)keys.push(old);
+  return keys;
+})();
+let GROQ_KEY=GROQ_KEYS[0]||'';
+
+async function getBestGroqKey(){
+  if(!GROQ_KEYS.length)return '';
+  if(GROQ_KEYS.length===1)return GROQ_KEYS[0];
+  try{
+    var results=await Promise.all(GROQ_KEYS.map(async function(key){
+      try{
+        var r=await fetch('https://api.groq.com/openai/v1/models',{headers:{'Authorization':'Bearer '+key}});
+        if(!r.ok)return{key,tokens:0};
+        var remaining=parseInt(r.headers.get('x-ratelimit-remaining-tokens')||'0');
+        var limit=parseInt(r.headers.get('x-ratelimit-limit-tokens')||'999999');
+        return{key,tokens:remaining||limit||1};
+      }catch(e){return{key,tokens:0};}
+    }));
+    results.sort((a,b)=>b.tokens-a.tokens);
+    return results[0].key;
+  }catch(e){return GROQ_KEYS[0];}
+}
+
+let geminiKey=localStorage.getItem('iris2_gemini_key')||''
+let currentModel="llama-3.3-70b-versatile"
+let stopGeneration=false
+let camMode='teach',camStream=null
+let currentSubject=''
+let chats=JSON.parse(localStorage.getItem('iris2_chats')||'[]')
+let currentChatId=null
+let messages=[],subjectMessages=[]
+const chatEl=document.getElementById('chat')
+const input=document.getElementById('input')
+
+function saveGroqKeys(){
+  var keys=[];
+  for(var i=1;i<=5;i++){
+    var v=document.getElementById('gk'+i).value.trim();
+    if(v)keys.push(v);
+  }
+  GROQ_KEYS=keys;
+  keys.forEach(function(k,i){localStorage.setItem('iris2_groq_key_'+(i+1),k);});
+  for(var c=keys.length+1;c<=5;c++)localStorage.removeItem('iris2_groq_key_'+c);
+  GROQ_KEY=keys[0]||'';
+  var st=document.getElementById('groq-save-status');
+  if(st)st.textContent='✅ บันทึก '+keys.length+' keys แล้ว';
+  setTimeout(function(){if(st)st.textContent='';},2000);
+}
+
+function init(){
+  // load Groq keys from storage
+  var stored=[];
+  for(var i=1;i<=5;i++){var k=localStorage.getItem('iris2_groq_key_'+i)||'';if(k)stored.push(k);}
+  if(stored.length){GROQ_KEYS=stored;GROQ_KEY=stored[0];}
+  for(var j=0;j<5;j++){var el=document.getElementById('gk'+(j+1));if(el)el.value=GROQ_KEYS[j]||'';}
+  if(geminiKey){document.getElementById('geminiKeyInput').value=geminiKey;document.getElementById('keyStatus').textContent='✅ บันทึกแล้ว'}
+  renderChatList()
+  if(chats.length>0)loadChat(chats[0].id)
+}
+
+function getSysPrompt(sub){
+  const now=new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'full',timeStyle:'medium'})
+  const sm={thai:'ภาษาไทย',eng:'ภาษาอังกฤษ',sci:'วิทยาศาสตร์',math:'คณิตศาสตร์',com:'คอมพิวเตอร์'}
+  const sl=sub?`\nกำลังสอนวิชา: ${sm[sub]||sub}`:''
+  return `You are Iris AI.\nวันเวลา: ${now}${sl}\n- ใช้ภาษาไทย\n- ห้าม <think>\n- ห้ามพูดว่าผม/ครับ\n- แทนตัวว่าไอริส\n- ใช้ markdown code blocks สำหรับโค้ด`
+}
+
+// SIDEBAR
+function toggleSidebar(){
+  const s=document.getElementById('sidebar'),o=document.getElementById('drawer-overlay')
+  if(s.classList.contains('open')){closeSidebar()}else{s.classList.add('open');o.classList.add('show')}
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open')
+  document.getElementById('drawer-overlay').classList.remove('show')
+}
+
+// MODEL
+function toggleDropdown(){
+  const d=document.getElementById('dropdown'),b=document.getElementById('modelBtn')
+  const open=d.style.display==='flex'
+  d.style.display=open?'none':'flex'
+  b.classList.toggle('open',!open)
+}
+document.addEventListener('click',e=>{
+  const w=document.querySelector('.model-wrap')
+  if(w&&!w.contains(e.target)){document.getElementById('dropdown').style.display='none';document.getElementById('modelBtn').classList.remove('open')}
+})
+function selectModel(el){
+  currentModel=el.dataset.model
+  document.getElementById('selectedModel').innerText=el.dataset.name
+  document.getElementById('topDot').className='dot '+el.dataset.dot
+  document.querySelectorAll('.model-item').forEach(i=>i.classList.remove('active'))
+  el.classList.add('active')
+  document.getElementById('dropdown').style.display='none'
+  document.getElementById('modelBtn').classList.remove('open')
+}
+
+// PAGES
+function showPage(id){
+  ['chat-page','learn-page','math-room','subject-chat-page'].forEach(p=>{
+    const el=document.getElementById(p)
+    el.style.display='none'
+  })
+  document.getElementById(id).style.display='flex'
+  document.getElementById(id).style.flexDirection='column'
+  document.getElementById('navLearnBtn').classList.toggle('active',id!=='chat-page')
+}
+function showLearn(){showPage('learn-page')}
+function backToLearn(){showPage('learn-page')}
+function openSubject(sub){
+  currentSubject=sub
+  if(sub==='math'){showPage('math-room')}
+  else{
+    const names={thai:'📖 ภาษาไทย',eng:'🔤 ภาษาอังกฤษ',sci:'🔬 วิทยาศาสตร์',com:'💻 คอมพิวเตอร์'}
+    document.getElementById('subject-title').textContent=names[sub]||sub
+    subjectMessages=[{role:'system',content:getSysPrompt(sub)}]
+    document.getElementById('subject-chat').innerHTML=''
+    showPage('subject-chat-page')
+  }
+}
+
+// CHAT HISTORY
+function renderChatList(){
+  const list=document.getElementById('chatList')
+  list.innerHTML=''
+  const sorted=[...chats].sort((a,b)=>(b.pinned||0)-(a.pinned||0))
+  sorted.forEach(c=>{
+    const el=document.createElement('div')
+    el.className='chat-item'+(c.id===currentChatId?' active':'')+(c.pinned?' pinned':'')
+    const ago=timeAgo(c.ts||Date.now())
+    el.innerHTML=`<span class="chat-title">${escHtml(c.title)}</span><span class="chat-time">${ago}</span>`
+    el.onclick=()=>{loadChat(c.id);closeSidebar()}
+    // long press
+    let pressTimer=null
+    el.addEventListener('touchstart',e=>{pressTimer=setTimeout(()=>{showCtxMenu(c.id,e.touches[0].clientX,e.touches[0].clientY)},500)},{passive:true})
+    el.addEventListener('touchend',()=>clearTimeout(pressTimer))
+    el.addEventListener('touchmove',()=>clearTimeout(pressTimer))
+    el.addEventListener('contextmenu',e=>{e.preventDefault();showCtxMenu(c.id,e.clientX,e.clientY)})
+    list.appendChild(el)
+  })
+}
+function timeAgo(ts){
+  const d=(Date.now()-ts)/1000
+  if(d<60)return'เมื่อกี้'
+  if(d<3600)return Math.floor(d/60)+' นาที'
+  if(d<86400)return Math.floor(d/3600)+' ชม.'
+  return Math.floor(d/86400)+' วัน'
+}
+function newChat(){
+  const id=Date.now().toString()
+  chats.unshift({id,title:'แชทใหม่',messages:[],ts:Date.now()})
+  saveChats();loadChat(id);showPage('chat-page')
+}
+function loadChat(id){
+  currentChatId=id
+  const c=chats.find(x=>x.id===id)
+  if(!c)return
+  messages=[{role:'system',content:getSysPrompt()},...c.messages]
+  chatEl.innerHTML=''
+  const hasMsg=c.messages.length>0
+  document.getElementById('home').style.display=hasMsg?'none':'flex'
+  chatEl.style.display=hasMsg?'flex':'none'
+  c.messages.forEach(m=>{
+    if(m.role==='user'){const b=addMsg('user');b.innerText=m.content}
+    if(m.role==='assistant'){const b=addMsg('bot');const n=document.createElement('div');b.appendChild(n);renderMsg(n,m.content,[])}
+  })
+  chatEl.scrollTop=chatEl.scrollHeight
+  renderChatList()
+  showPage('chat-page')
+}
+function deleteChat(id,e){
+  if(e)e.stopPropagation()
+  chats=chats.filter(c=>c.id!==id);saveChats()
+  if(currentChatId===id){messages=[];chatEl.innerHTML='';document.getElementById('home').style.display='flex';chatEl.style.display='none';currentChatId=null}
+  renderChatList()
+}
+function pinChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return
+  c.pinned=c.pinned?0:1;saveChats();renderChatList()
+}
+function renameChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return
+  const name=prompt('ตั้งชื่อแชทใหม่:',c.title)
+  if(name&&name.trim()){c.title=name.trim();saveChats();renderChatList()}
+}
+function showCtxMenu(id,x,y){
+  closeCtxMenu()
+  const c=chats.find(ch=>ch.id===id)
+  const overlay=document.createElement('div')
+  overlay.className='ctx-overlay'
+  overlay.onclick=closeCtxMenu
+  const menu=document.createElement('div')
+  menu.className='ctx-menu'
+  menu.id='ctx-menu'
+  menu.innerHTML=`
+    <div class="ctx-item" onclick="pinChat('${id}');closeCtxMenu()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+      <span>${c&&c.pinned?'เอาปักหมุดออก':'ปักหมุด'}</span>
+    </div>
+    <div class="ctx-item" onclick="renameChat('${id}');closeCtxMenu()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>เปลี่ยนชื่อ</span>
+    </div>
+    <div class="ctx-item danger" onclick="deleteChat('${id}');closeCtxMenu()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      <span>ลบ</span>
+    </div>`
+  // จัด position ให้อยู่ในหน้าจอ
+  document.body.appendChild(overlay)
+  document.body.appendChild(menu)
+  const mw=170,mh=140
+  const lx=Math.min(x,window.innerWidth-mw-8)
+  const ly=Math.min(y,window.innerHeight-mh-8)
+  menu.style.left=lx+'px'
+  menu.style.top=ly+'px'
+}
+function closeCtxMenu(){
+  const m=document.getElementById('ctx-menu')
+  const o=document.querySelector('.ctx-overlay')
+  if(m)m.remove();if(o)o.remove()
+}
+function saveChats(){localStorage.setItem('iris2_chats',JSON.stringify(chats))}
+function updateChat(text){
+  const c=chats.find(x=>x.id===currentChatId)
+  if(!c)return
+  if(c.title==='แชทใหม่')c.title=text.slice(0,28)
+  c.messages=messages.filter(m=>m.role!=='system')
+  c.ts=Date.now()
+  saveChats();renderChatList()
+}
+
+// HELPERS
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function plusMenu(){
+  document.getElementById('attach-overlay').classList.add('open')
+  document.getElementById('attach-sheet').classList.add('open')
+}
+function closeAttach(){
+  document.getElementById('attach-overlay').classList.remove('open')
+  document.getElementById('attach-sheet').classList.remove('open')
+}
+function attachCamera(){
+  closeAttach()
+  // เปิดกล้องผ่าน input capture
+  const inp=document.createElement('input')
+  inp.type='file';inp.accept='image/*';inp.capture='environment'
+  inp.onchange=()=>handlePhoto(inp)
+  inp.click()
+}
+function attachPhoto(){
+  closeAttach()
+  document.getElementById('photo-input').click()
+}
+function attachFile(){
+  closeAttach()
+  document.getElementById('file-input').click()
+}
+function handlePhoto(inp){
+  if(!inp.files||!inp.files[0])return
+  const file=inp.files[0]
+  const reader=new FileReader()
+  reader.onload=e=>{
+    const input=document.getElementById('input')
+    input.value='[แนบรูป: '+file.name+']'
+    autoResize(input)
+    input.dataset.img=e.target.result
+  }
+  reader.readAsDataURL(file)
+}
+function handleFile(inp){
+  if(!inp.files||!inp.files[0])return
+  const file=inp.files[0]
+  const input=document.getElementById('input')
+  input.value='[แนบไฟล์: '+file.name+']'
+  autoResize(input)
+}
+let mediaRec=null,audioChunks=[]
+function toggleMic(){
+  const btn=document.getElementById('mic-btn')
+  if(mediaRec&&mediaRec.state==='recording'){
+    mediaRec.stop();btn.classList.remove('recording');return
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    mediaRec=new MediaRecorder(stream);audioChunks=[]
+    mediaRec.ondataavailable=e=>audioChunks.push(e.data)
+    mediaRec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop())
+      const blob=new Blob(audioChunks,{type:'audio/webm'})
+      const reader=new FileReader()
+      reader.onload=()=>{
+        const inp=document.getElementById('input')
+        inp.value='🎤 [ไฟล์เสียง - ยังไม่รองรับ transcription]'
+        autoResize(inp)
+      }
+      reader.readAsDataURL(blob)
+    }
+    mediaRec.start();btn.classList.add('recording')
+  }).catch(()=>alert('ไม่สามารถเข้าถึงไมค์ได้ค่ะ'))
+}
+function setPrompt(t){input.value=t;input.focus();autoResize(input)}
+function escHtml(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function addMsg(role){
+  const row=document.createElement('div');row.className='msg '+role
+  const b=document.createElement('div');b.className='bubble'
+  row.appendChild(b);chatEl.appendChild(row);chatEl.scrollTop=chatEl.scrollHeight
+  return b
+}
+function addSubMsg(role,text){
+  const sc=document.getElementById('subject-chat')
+  const row=document.createElement('div');row.className='msg '+role
+  const b=document.createElement('div');b.className='bubble'
+  if(role==='user')b.innerText=text
+  row.appendChild(b);sc.appendChild(row);sc.scrollTop=sc.scrollHeight
+  return b
+}
+function copyCode(btn){
+  navigator.clipboard.writeText(btn.closest('.codebox').querySelector('code').innerText)
+  btn.innerText='✓';setTimeout(()=>btn.innerText='⧉ Copy',1500)
+}
+function runCode(btn,lang){
+  const cb=btn.closest('.codebox'),code=cb.querySelector('code').innerText
+  const old=cb.querySelector('.run-iframe')
+  if(old){old.remove();btn.textContent='▶ Run';return}
+  const f=document.createElement('iframe');f.className='run-iframe'
+  if(lang==='html'){f.srcdoc=code}
+  else if(lang==='css'){f.srcdoc=`<style>${code}</style><div style="padding:16px;color:#333">Preview</div>`}
+  else if(['js','javascript','typescript','jsx','tsx'].includes(lang)){f.srcdoc=`<!DOCTYPE html><html><body style="margin:0"><script>const o=document.createElement('pre');o.style='padding:14px;font-family:monospace;font-size:12px;color:#c9d1d9;background:#1a1a1a;min-height:100vh;margin:0;white-space:pre-wrap';document.body.appendChild(o);console.log=(...a)=>{o.textContent+=a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):x).join(' ')+'\\n'};try{${code.replace(/<\/script>/g,'<\\/script>')}}catch(e){o.textContent+='❌ '+e}<\/script><!-- ATTACH SHEET -->
+<div id="attach-overlay" onclick="closeAttach()"></div>
+<div id="attach-sheet">
+  <div class="attach-handle"></div>
+  <div class="attach-grid">
+    <div class="attach-item" onclick="attachCamera()">
+      <div class="attach-icon" style="background:rgba(99,102,241,.15);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <span class="attach-label">กล้อง</span>
+    </div>
+    <div class="attach-item" onclick="attachPhoto()">
+      <div class="attach-icon" style="background:rgba(34,197,94,.12);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <span class="attach-label">รูปภาพ</span>
+    </div>
+    <div class="attach-item" onclick="attachFile()">
+      <div class="attach-icon" style="background:rgba(251,191,36,.1);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <span class="attach-label">ไฟล์</span>
+    </div>
+  </div>
+</div>
+<input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhoto(this)"/>
+<input type="file" id="file-input" style="display:none;" onchange="handleFile(this)"/>
+</body></html>`}
+  else{f.srcdoc=`<body style="background:#1a1a1a;color:#e5e7eb;font-family:monospace;padding:16px"><b>⚠️ ${lang} รันในเบราว์เซอร์ไม่ได้ค่ะ</b></body>`}
+  f.style.height='300px';cb.appendChild(f);btn.textContent='■ ปิด'
+}
+function renderMsg(el,text,sources){
+  text=text.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/<think>[\s\S]*/g,'')
+  const re=/```(\w+)?\n([\s\S]*?)```/g,run=['html','css','js','javascript','python','lua','bash','sh','typescript','jsx','tsx']
+  let html='',last=0,m
+  while((m=re.exec(text))!==null){
+    html+=text.substring(last,m.index).replace(/\n/g,'<br>')
+    const lang=(m[1]||'code').toLowerCase(),label=(m[1]||'CODE').toUpperCase(),code=escHtml(m[2])
+    const rb=run.includes(lang)?`<button class="run-btn" onclick="runCode(this,'${lang}')">▶ Run</button>`:''
+    html+=`<div class="codebox"><div class="code-header"><span>${label}</span><div class="code-header-btns">${rb}<button class="copy-btn" onclick="copyCode(this)">⧉ Copy</button></div></div><div class="code-content"><pre><code>${code}</code></pre></div></div>`
+    last=re.lastIndex
+  }
+  let tail=text.substring(last)
+  // linkify URLs
+  tail=tail.replace(/(https?:\/\/[^\s<>"']+)/g,'<a href="$1" target="_blank" style="color:#a5b4fc;text-decoration:underline;word-break:break-all;">$1</a>')
+  html+=tail.replace(/\n/g,'<br>')
+  if(sources&&sources.length){const u=[...new Map(sources.map(s=>[s.url,s])).values()].slice(0,5);html+=`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">${u.map(s=>`<a href="${s.url}" target="_blank" style="color:#6b7280;font-size:11px;text-decoration:none;">${escHtml(s.title||s.url).slice(0,40)}</a>`).join('<span style="color:#374151;"> · </span>')}</div>`}
+  el.innerHTML=html
+}
+function showTyping(c){
+  const r=document.createElement('div');r.className='msg bot';r.id='typing'
+  r.innerHTML='<div class="bubble"><div class="typing"><div class="typing-orbit"><div class="typing-planet"></div><div class="typing-ring"></div><div class="typing-star"></div><div class="typing-star"></div><div class="typing-star"></div></div><span class="typing-label">ไอริสกำลังคิดค่ะ...</span></div></div>'
+  c.appendChild(r);c.scrollTop=c.scrollHeight
+}
+function removeTyping(c){const t=c.querySelector('#typing');if(t)t.remove()}
+
+// SEARCH
+function needsSearch(t){
+  const q=t.toLowerCase()
+  const patterns=[
+    // เวลา/วัน
+    /วันนี้|ตอนนี้|เมื่อกี้|เมื่อวาน|เมื่อคืน|สัปดาห์นี้|เดือนนี้|ปีนี้|ล่าสุด|อัพเดต|update/,
+    // ข่าว/เหตุการณ์
+    /ข่าว|เหตุการณ์|เกิดขึ้น|ประกาศ|แถลง|รายงาน|เปิดเผย|เปิดตัว|launch|release|announce/,
+    // ราคา/การเงิน
+    /ราคา|หุ้น|crypto|bitcoin|ethereum|บิทคอย|กราฟ|ดัชนี|ทอง|น้ำมัน|ค่าเงิน|อัตราแลกเปลี่ยน|ดอกเบี้ย/,
+    // กีฬา
+    /ผล|แพ้|ชนะ|สกอร์|score|บอล|ฟุตบอล|แชมป์|ตาราง|นัด|การแข่ง/,
+    // อากาศ
+    /weather|อากาศ|พยากรณ์|ฝน|ร้อน|หนาว|พายุ/,
+    // บุคคล/องค์กร
+    /ใครคือ|who is|ใครเป็น|นายก|รัฐมนตรี|ประธาน|ceo|ผู้ว่า|รัฐบาล/,
+    // เทคโนโลยี
+    /2024|2025|2026|iphone|samsung|android|ios|model|version|รุ่นใหม่|อัปเดต/,
+    // ทั่วไป
+    /ปัจจุบัน|current|latest|recent|now|today|หาข้อมูล|ค้นหา|search|เช็ค|check/
+  ]
+  return patterns.some(p=>p.test(q))
+}
+async function searchWeb(q){
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify({model:'openai/gpt-oss-120b',messages:[{role:'user',content:q}],temperature:0.3,max_tokens:1024,tools:[{type:'browser_search'}]})})
+  const d=await r.json(),msg=d.choices?.[0]?.message
+  if(!msg)return{text:'',sources:[]}
+  let sources=[]
+  if(d.choices?.[0]?.message?.annotations)for(const a of d.choices[0].message.annotations)if(a.type==='url_citation'&&a.url_citation)sources.push({title:a.url_citation.title||a.url_citation.url,url:a.url_citation.url})
+  return{text:msg.content||'',sources}
+}
+
+// SEND
+function stopGenerating(){stopGeneration=true;document.getElementById('stopBtn').style.display='none';document.getElementById('sendBtn').style.display='block'}
+async function sendMessage(){
+  const text=input.value.trim();if(!text)return
+  if(!currentChatId)newChat()
+  messages[0]={role:'system',content:getSysPrompt()}
+  document.getElementById('home').style.display='none';chatEl.style.display='flex'
+  const ub=addMsg('user');ub.innerText=text
+  messages.push({role:'user',content:text})
+  input.value='';input.style.height='auto'
+  document.getElementById('sendBtn').style.display='none';document.getElementById('stopBtn').style.display='block'
+  stopGeneration=false;showTyping(chatEl)
+  const bb=addMsg('bot'),tn=document.createElement('div');bb.appendChild(tn)
+  let reply='',src=[]
+  try{
+    if(needsSearch(text)){
+      tn.innerHTML='<span style="color:#6b7280;font-size:12px;">กำลังค้นหา...</span>'
+      try{const s=await searchWeb(text);src=s.sources||[];if(s.text)messages[messages.length-1]={role:'user',content:text+'\n\n[ข้อมูลจากเว็บ]:\n'+s.text}}catch(e){}
+      tn.innerHTML=''
+    }
+    removeTyping(chatEl)
+    GROQ_KEY=await getBestGroqKey();
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify({model:currentModel,messages,temperature:0.7,max_tokens:4096,stream:true})})
+    if(!res.ok)throw new Error('API ERROR '+res.status)
+    const reader=res.body.getReader(),dec=new TextDecoder()
+    while(true){
+      if(stopGeneration)break
+      const{value,done}=await reader.read();if(done)break
+      for(let line of dec.decode(value,{stream:true}).split('\n')){
+        line=line.trim();if(!line.startsWith('data:'))continue
+        const d=line.replace('data:','').trim();if(d==='[DONE]')break
+        try{const j=JSON.parse(d),t=j.choices?.[0]?.delta?.content;if(t){reply+=t;renderMsg(tn,reply,src);chatEl.scrollTop=chatEl.scrollHeight}}catch(e){}
+      }
+    }
+    messages[messages.length-1]={role:'user',content:text}
+    messages.push({role:'assistant',content:reply})
+    renderMsg(tn,reply,src);updateChat(text)
+  }catch(err){removeTyping(chatEl);tn.innerHTML='❌ '+err.message}
+  document.getElementById('sendBtn').style.display='block';document.getElementById('stopBtn').style.display='none'
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}})
+
+// SUBJECT CHAT
+async function sendSubjectMessage(){
+  const inp=document.getElementById('subject-input'),text=inp.value.trim();if(!text)return
+  subjectMessages[0]={role:'system',content:getSysPrompt(currentSubject)}
+  const sc=document.getElementById('subject-chat')
+  addSubMsg('user',text);subjectMessages.push({role:'user',content:text})
+  inp.value='';inp.style.height='auto';showTyping(sc)
+  const bb=addSubMsg('bot',''),tn=document.createElement('div');bb.appendChild(tn)
+  let reply=''
+  try{
+    GROQ_KEY=await getBestGroqKey();
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify({model:currentModel,messages:subjectMessages,temperature:0.7,max_tokens:4096,stream:true})})
+    if(!res.ok)throw new Error('API ERROR '+res.status)
+    removeTyping(sc)
+    const reader=res.body.getReader(),dec=new TextDecoder()
+    while(true){
+      const{value,done}=await reader.read();if(done)break
+      for(let line of dec.decode(value,{stream:true}).split('\n')){
+        line=line.trim();if(!line.startsWith('data:'))continue
+        const d=line.replace('data:','').trim();if(d==='[DONE]')break
+        try{const j=JSON.parse(d),t=j.choices?.[0]?.delta?.content;if(t){reply+=t;renderMsg(tn,reply,[]);sc.scrollTop=sc.scrollHeight}}catch(e){}
+      }
+    }
+    subjectMessages.push({role:'assistant',content:reply})
+  }catch(err){removeTyping(sc);tn.innerHTML='❌ '+err.message}
+}
+function subjectKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendSubjectMessage()}}
+
+// GEMINI KEY
+function saveGeminiKey(){
+  geminiKey=document.getElementById('geminiKeyInput').value.trim()
+  if(geminiKey){localStorage.setItem('iris2_gemini_key',geminiKey);document.getElementById('keyStatus').textContent='✅ บันทึกแล้ว'}
+  else{localStorage.removeItem('iris2_gemini_key');document.getElementById('keyStatus').textContent=''}
+}
+
+// CAMERA
+function openCamera(mode){
+  if(!geminiKey){alert('กรุณาใส่ Gemini API Key ก่อนค่ะ');return}
+  camMode=mode
+  const badge=document.getElementById('camBadge')
+  badge.textContent=mode==='teach'?'สอน':'เฉลย'
+  badge.className='cam-badge '+(mode==='teach'?'teach':'solve')
+  document.getElementById('camHint').textContent=mode==='teach'?'ถ่ายโจทย์ที่อยากให้ไอริสสอน':'ถ่ายโจทย์ที่อยากให้ไอริสเฉลย'
+  const cv=document.getElementById('camera-view');cv.style.display='flex'
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{camStream=s;document.getElementById('video').srcObject=s}).catch(e=>{alert('เปิดกล้องไม่ได้ค่ะ: '+e.message);closeCamera()})
+}
+function closeCamera(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+  document.getElementById('camera-view').style.display='none'
+}
+function snapPhoto(){
+  const v=document.getElementById('video'),c=document.getElementById('canvas')
+  c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0)
+  const img=c.toDataURL('image/jpeg',.85);closeCamera();analyzeGemini(img,camMode)
+}
+
+// GEMINI ANALYZE
+async function analyzeGemini(imgData,mode){
+  const rv=document.getElementById('result-view');rv.style.display='flex';rv.style.flexDirection='column'
+  document.getElementById('result-img').src=imgData
+  const rt=document.getElementById('resultTitle'),rtext=document.getElementById('result-text')
+  rt.textContent=mode==='teach'?'📖 ไอริสสอน':'✅ ไอริสเฉลย'
+  rtext.innerHTML='<div class="result-loading"><div class="typing-orbit" style="width:34px;height:34px"><div class="typing-planet" style="width:8px;height:8px"></div><div class="typing-ring" style="width:26px;height:26px"></div><div class="typing-star" style="width:3px;height:3px;background:#a78bfa;animation:so1 1.6s linear infinite"></div></div><span>ไอริสกำลังวิเคราะห์...</span></div>'
+  const prompt=mode==='teach'?'คุณเป็นครูคณิตศาสตร์ผู้เชี่ยวชาญ ดูโจทย์ในรูปแล้วสอนทีละขั้นตอนอย่างละเอียด อธิบายหลักการและวิธีคิดให้เข้าใจง่าย ใช้ภาษาไทย แทนตัวว่าไอริส ห้ามพูดว่าผม/ครับ':'คุณเป็นผู้เชี่ยวชาญคณิตศาสตร์ ดูโจทย์ในรูปแล้วเฉลยทุกข้ออย่างละเอียดถูกต้อง แสดงวิธีทำทีละขั้น ใช้ภาษาไทย แทนตัวว่าไอริส ห้ามพูดว่าผม/ครับ'
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:imgData.split(',')[1]}},{text:prompt}]}]})})
+    const d=await res.json()
+    if(d.error){rtext.innerHTML='❌ '+escHtml(d.error.message);return}
+    const text=d.candidates?.[0]?.content?.parts?.[0]?.text||'วิเคราะห์ไม่ได้ค่ะ'
+    const el=document.createElement('div');el.className='bubble bot'
+    renderMsg(el,text,[]);rtext.innerHTML='';rtext.appendChild(el)
+  }catch(e){rtext.innerHTML='❌ '+e.message}
+}
+function closeResult(){document.getElementById('result-view').style.display='none'}
+
+init()
+</script>
+</body>
+</html>
